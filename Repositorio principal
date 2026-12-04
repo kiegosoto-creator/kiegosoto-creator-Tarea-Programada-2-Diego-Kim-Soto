@@ -129,6 +129,20 @@ def canjear_fichas(jugador, cant_rojas, cant_azules, cant_verdes, cant_blancas):
     return True
 
 
-#Rankings.
+#Funciones para determina y generar los rankings de jugadores.
 def calcular_liquidez(jugador):
-    print("A")
+    """
+    Ingresa el jugador, y retorna el valor total de su dinero mas las fichas.
+    Esta funcion usa una vez mas la base de datos de los valores de las fichas.
+    """
+    #Iguala una variable total al dinero que el jugador tiene
+    dinero=jugador[1][0]
+    #Establece estas variables como el valor monetario de cada ficha
+    rojas=jugador[1][1]*VALOR_FICHAS["rojo"]
+    azules=jugador[1][2]*VALOR_FICHAS["azul"]
+    verdes=jugador[1][3]*VALOR_FICHAS["verde"]
+    blancas=jugador[1][4]*VALOR_FICHAS["blanco"]
+    #Retora el dinero total del jgador.
+    return dinero+rojas+azules+verdes+blancas
+
+#
