@@ -1,9 +1,16 @@
 #Tarea 2 Taller de programacio
 #Estudiante: Diego kim Soto
 #Carnet: 2025081346
+#Creado el: 01/06/2024
+#Ultima modificacion: 20/06/2024
 
-import pickle
+#importaciones necesarias para el funcionamiento del programa.
+import tkinter as tk           #-para poder usar tkinter es necesario importarlo
+import pickle                  #-para poder guardar y cargar datos de manera binaria es necesario importar pickle
+from tkinter import messagebox #-Necesario para poder usar los cuadros de dialogo de tkinter.
 
+
+#-Archivo donde se guardaran los datos de los jugadores.
 ARCHIVO = "datos_casino"
 
 #Funciones para: Cargar y Guardar datos de manera binaria.
@@ -145,4 +152,94 @@ def calcular_liquidez(jugador):
     #Retora el dinero total del jgador.
     return dinero+rojas+azules+verdes+blancas
 
+def generar_ranking_html(lista_jugadores, nombre_archivo="ranking.html"):
+    """
+    """
+    lista_ordenada=sorted(lista_jugadores, key=lambda jugador: jugador[2], reverse=True)
+    with open(nombre_archivo, "w", encoding="utf-8") as archivo:
+        archivo.write("<!DOCTYPE html>\n")
+        archivo.write("<html>\n")
+        archivo.write("<head>\n")
+        archivo.write("<meta charset='UTF-8'>\n")
+        archivo.write("<title>Ranking del casino</title>\n")
+
+        for i, jugador in enumerate(lista_ordenada):
+            username=jugador[0][0]
+            puntaje=jugador[2]
+            liquidez=calcular_liquidez(jugador)
+            if i % 2==0:
+                color="#cac7c7"
+            else:
+                color="#e69a9a"
+            archivo.write(f"<tr style='background-color:{color};'>")
+            archivo.write(f"<td>{i+1}</td>")
+            archivo.write(f"<td>{username}</td>")
+            archivo.write(f"<td>{puntaje}</td>")
+            archivo.write(f"<td>${liquidez:.2f}</td>")
+            archivo.write("</tr>\n")
+
+            archivo.write("</tablet>\n")
+            archivo.write("</body>\n")
+            archivo.write("</html>\n")
+    return True
+
 #
+
+#
+
+#
+
+#Objetos de la clase VentanaInicial que permite crear la ventana principal del programa.
+#Y otras cosas necesarias para el funcionamiento del programa.
+class VentanaInicial:
+    def __init__(self, root):
+        self.lista_jugadores = cargar()  # Carga la lista de jugadores al iniciar la aplicacion.
+        #---Ventana inicial del programa.---
+        self.root = root
+        self.root.title("Login y Registro de Jugadores")
+        self.root.geometry("300x150")
+        self.root.configure(bg="#f0f0f0")
+        self.root.resizable(False, False)
+        #Botones de inicio de sesion y registro.
+        tk.Button(self.root, text="Iniciar sesion",width="15", height="1", command=self.ventana_inicio_sesion).pack(pady=10)
+        tk.Button(self.root, text="Registrarse",width="15", height="1", command=self.ventana_registro).pack(pady=10)
+        tk.Button(self.root, text="Salir",width="15", height="1", command=self.root.quit).pack(pady=10)
+
+    #Primeras 2 ventanas.
+    #Inicio de sesion.
+    def ventana_inicio_sesion(self):
+            self.root.withdraw()
+            ventana_inicio_sesion = tk.Toplevel(self.root)
+            ventana_inicio_sesion.title("Inicio de sesion")
+            ventana_inicio_sesion.geometry("300x250")
+            ventana_inicio_sesion.configure(bg="#f0f0f0")
+            ventana_inicio_sesion.resizable(False, False)
+            #Contenido de la ventana de inicio de sesion.
+    #Registro.
+    def ventana_registro(self):
+        self.root.withdraw()
+        ventana_registro = tk.Toplevel(self.root)
+        ventana_registro.title("Registro de jugador")
+        ventana_registro.geometry("300x250")
+        ventana_registro.configure(bg="#f0f0f0")
+        ventana_registro.resizable(False, False)
+        #Contenido de la ventana de registro.
+    
+    def ventana_principal(self, jugador):
+        self.root.withdraw()
+        ventana_principal = tk.Toplevel(self.root)
+        ventana_principal.title("Ventana Principal")
+        ventana_principal.geometry("400x300")
+        ventana_principal.configure(bg="#f0f0f0")
+        ventana_principal.resizable(False, False)
+
+
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = VentanaInicial(root)
+    root.mainloop()
+
+
+
+        
