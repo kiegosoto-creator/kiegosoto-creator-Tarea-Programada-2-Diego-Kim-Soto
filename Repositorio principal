@@ -131,7 +131,7 @@ def canjear_fichas(jugador, cant_rojas, cant_azules, cant_verdes, cant_blancas):
     return True
 #----#----#----#----#----
 #Funciones para reportes y ranking.
-#Valor total de dinero mas fichas.
+#Total de dinero + fichas.
 def calcular_liquidez(jugador):
     """
     Ingresa el jugador, y retorna el valor total de su dinero mas las fichas.
@@ -185,7 +185,7 @@ def generar_ranking_html(lista_jugadores, nombre_archivo="ranking.html"):
 #----#----#----#----#----
 #Interfaz grafica.
 class VentanaInicial:
-    #ventana innicial.
+    #ventana inicial.
     def __init__(self, root):
         self.lista_jugadores = cargar()  # Carga la lista de jugadores al iniciar la aplicacion.
         #---Ventana inicial del programa.---
@@ -209,6 +209,23 @@ class VentanaInicial:
             ventana_inicio_sesion.configure(bg="#f0f0f0")
             ventana_inicio_sesion.resizable(False, False)
             #Contenido de la ventana de inicio de sesion.
+            tk.Label(ventana_inicio_sesion, text="Nombre de usuario:").pack(pady=5)
+            username_ingresado = tk.Entry(ventana_inicio_sesion)
+            username_ingresado.pack(pady=5)
+
+            def intentar_inicio_sesion():
+                jugador=iniciar_sesion(self.lista_jugadores, username_ingresado.get())
+                if jugador is None:
+                    messagebox.showerror("Error", "Nombre de usuario no encontrado.")
+                else:
+                    messagebox.showinfo("login exitoso", f"Hola {jugador[0][1]} {jugador[0][2]}, Bienvenido al casino.")
+                    ventana_inicio_sesion.withdraw()
+                    self.ventana_principal(jugador)
+
+            tk.Button(ventana_inicio_sesion, text="Iniciar sesion", command=intentar_inicio_sesion).pack(pady=10)
+    #
+    
+            
     #----#----#----#----#----
     #Registro.
     def ventana_registro(self):
@@ -219,6 +236,7 @@ class VentanaInicial:
         ventana_registro.configure(bg="#f0f0f0")
         ventana_registro.resizable(False, False)
         #Contenido de la ventana de registro.
+
     #----#----#----#----#----
     #Ventana menu principal.
     def ventana_principal(self, jugador):
