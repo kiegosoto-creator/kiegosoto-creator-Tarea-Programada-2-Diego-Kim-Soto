@@ -44,17 +44,17 @@ def agregar_jugador(lista_jugadores, username, nombre, apellido):
     apellido=apellido.strip()
     if not username or not nombre or not apellido: #Valida que no esten vacios.
         print("Ningun campo puede estar vacio")
-        return False
+        return None
     #Valida que no se repita el nombre de usuario en la lista de jugadores.
     if any(jugador[0][0].lower() == username.lower() for jugador in lista_jugadores):
         print("El nombre de usuario ya esta siendo usado por otro jugador")
-        return False
+        return None
     #Al pasar previos 2 filtros, Crea al jugador
     nuevo_jugador=[(username, nombre, apellido),[0.0,0,0,0,0],0]
     #Agrega nuevo jugador a la lista, y guarda.
     lista_jugadores.append(nuevo_jugador)
     guardar(lista_jugadores)
-    return True
+    return nuevo_jugador #Retorna el jugador creado.
 #inniciar sesion de jugador.
 def iniciar_sesion(lista_jugadores, username_ingresado):
     """
@@ -149,32 +149,28 @@ def calcular_liquidez(jugador):
 #Generador del html del ranking.
 def generar_ranking_html(lista_jugadores, nombre_archivo="ranking.html"):
     """
+    Genera un archivo HTML con el ranking de jugadores ordenado por puntaje.
+    Retorna True si se genera correctamente.
     """
     lista_ordenada=sorted(lista_jugadores, key=lambda jugador: jugador[2], reverse=True)
-    with open(nombre_archivo, "w", encoding="utf-8") as archivo:
-        archivo.write("<!DOCTYPE html>\n")
-        archivo.write("<html>\n")
-        archivo.write("<head>\n")
-        archivo.write("<meta charset='UTF-8'>\n")
-        archivo.write("<title>Ranking del casino</title>\n")
+    with open(nombre_archivo, "w", encoding="utf=8") as archivo:
+        archivo.write("<!DOCTYPE html>\n<html>\nhead>\n")
+        archivo.write("meta charset='UTF-8'>\n<title>Ranking del casino</title>\n</head>\n<body>\n")
+        archivo.write("<tablet border='1'>\n")
+        archivo.write("<tr><th>#</th><Usuario</th><th>Puntaje</th><th>Liquidez</th><th>\n")
+    #   #
         for i, jugador in enumerate(lista_ordenada):
             username=jugador[0][0]
             puntaje=jugador[2]
             liquidez=calcular_liquidez(jugador)
-            if i % 2==0:
-                color="#cac7c7"
-            else:
-                color="#e69a9a"
+            color= "#d6d5d5" if i%2==0 else "#df9f9f"
             archivo.write(f"<tr style='background-color:{color};'>")
-            archivo.write(f"<td>{i+1}</td>")
-            archivo.write(f"<td>{username}</td>")
-            archivo.write(f"<td>{puntaje}</td>")
-            archivo.write(f"<td>${liquidez:.2f}</td>")
+            archivo.write(f"<td>{i+1}</td><td>{username}</td>")
+            archivo.write(f"<td>{puntaje}</td><td>${liquidez:.2f}</td>")
             archivo.write("</tr>\n")
-
-            archivo.write("</tablet>\n")
-            archivo.write("</body>\n")
-            archivo.write("</html>\n")
+    #   #  
+        archivo.write("</table>\n</body>\n<html>\n")
+    #   #
     return True
 #----#----#----#----#----
 #Lo de arriba es la base de datos y funciones para el manejo de jugadores, fichas y reportes.
@@ -212,7 +208,7 @@ class VentanaInicial:
             tk.Label(ventana_inicio_sesion, text="Nombre de usuario:").pack(pady=5)
             username_ingresado = tk.Entry(ventana_inicio_sesion)
             username_ingresado.pack(pady=5)
-
+            #
             def intentar_inicio_sesion():
                 jugador=iniciar_sesion(self.lista_jugadores, username_ingresado.get())
                 if jugador is None:
@@ -223,9 +219,6 @@ class VentanaInicial:
                     self.ventana_principal(jugador)
 
             tk.Button(ventana_inicio_sesion, text="Iniciar sesion", command=intentar_inicio_sesion).pack(pady=10)
-    #
-    
-            
     #----#----#----#----#----
     #Registro.
     def ventana_registro(self):
@@ -236,11 +229,31 @@ class VentanaInicial:
         ventana_registro.configure(bg="#f0f0f0")
         ventana_registro.resizable(False, False)
         #Contenido de la ventana de registro.
-
+        tk.Label(ventana_registro, text="Nombre de usuario:").pack(pady=5)
+        username_ingresado = tk.Entry(ventana_registro)
+        username_ingresado.pack(pady=5)
+        #
+        tk.Label(ventana_registro, text="Nombre:").pack(pady=5)
+        name_ingresado = tk.Entry(ventana_registro)
+        name_ingresado.pack(pady=5)
+        #
+        tk.Label(ventana_registro, text="Apellido:").pack(pady=5)
+        lastname_ingresado = tk.Entry(ventana_registro)
+        lastname_ingresado.pack(pady=5)
+        #
+        def intentar_registro():
+            jugador_nuevo=agregar_jugador(self.lista_jugadores, username_ingresado.get(), name_ingresado.get(), lastname_ingresado.get())
+            if jugador_nuevo:
+                messagebox.showinfo("Registro exitoso", "Jugador registrado correctamente.")
+                ventana_registro.withdraw()
+                self.ventana_principal(jugador_nuevo)
+            else:
+                messagebox.showerror("Error", "No se pudo registrar al jugador. Verifique los datos ingresados.")
+        #
+        tk.Button(ventana_registro, text="Registrarse", command=intentar_registro).pack(pady=10)
     #----#----#----#----#----
     #Ventana menu principal.
     def ventana_principal(self, jugador):
-        self.root.withdraw()
         ventana_principal = tk.Toplevel(self.root)
         ventana_principal.title("Ventana Principal")
         ventana_principal.geometry("400x300")
