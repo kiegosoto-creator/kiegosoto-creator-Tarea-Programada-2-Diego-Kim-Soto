@@ -1,19 +1,18 @@
 #Tarea 2 Taller de programacio
 #Estudiante: Diego kim Soto
 #Carnet: 2025081346
-#Creado el: 01/06/2024
+#Creado el: 
 #Ultima modificacion: 20/06/2024
-
-#importaciones necesarias para el funcionamiento del programa.
-import tkinter as tk           #-para poder usar tkinter es necesario importarlo
-import pickle                  #-para poder guardar y cargar datos de manera binaria es necesario importar pickle
-from tkinter import messagebox #-Necesario para poder usar los cuadros de dialogo de tkinter.
-
-
-#-Archivo donde se guardaran los datos de los jugadores.
+#----#----#----#----#----
+#Importaciones necesarias.
+import tkinter as tk           
+import pickle                  
+from tkinter import messagebox 
+#Base de datos.
 ARCHIVO = "datos_casino"
-
-#Funciones para: Cargar y Guardar datos de manera binaria.
+#----#----#----#----#----
+#Funciones para usar la base de datos.
+#Cargar.
 def cargar():
     """
     Retorna la base de datos del archivo.
@@ -25,16 +24,16 @@ def cargar():
             return lista_jugadores #Y lo retorna
     except FileNotFoundError: #Si el archivo, No existe, retorna una lista vacia.
         return []
-
+#guardar.
 def guardar(lista_jugadores):
     """
     Guarda la lista de jugadores en la base de datos del casino.
     """
     with open(ARCHIVO, 'wb') as archivo: #Abre el archivo en modo escritura binaria.
         pickle.dump(lista_jugadores, archivo) #Y Sobre escribe los datos guardador con los actualizados.
-
-
-#Funcion para el registro de jugadores.
+#----#----#----#----#----
+#Funciones de innicio de session.
+#Registrar nuevo jugador.
 def agregar_jugador(lista_jugadores, username, nombre, apellido):
     """
     Valida y agrega un nuevo jugador a la lista de jugadores.
@@ -50,16 +49,13 @@ def agregar_jugador(lista_jugadores, username, nombre, apellido):
     if any(jugador[0][0].lower() == username.lower() for jugador in lista_jugadores):
         print("El nombre de usuario ya esta siendo usado por otro jugador")
         return False
-    
     #Al pasar previos 2 filtros, Crea al jugador
     nuevo_jugador=[(username, nombre, apellido),[0.0,0,0,0,0],0]
     #Agrega nuevo jugador a la lista, y guarda.
     lista_jugadores.append(nuevo_jugador)
     guardar(lista_jugadores)
     return True
-
-
-#Funcionde validacion para el iniciode usuario.
+#inniciar sesion de jugador.
 def iniciar_sesion(lista_jugadores, username_ingresado):
     """
     Busca al jugador por nombre de usuario.
@@ -76,13 +72,12 @@ def iniciar_sesion(lista_jugadores, username_ingresado):
             return jugador #Retorna datos del jugador si elnobre dee usuario es igual.
     #Si no lo encuentra retorna None.
     return None
-
-
-#Base de datos local para el valor de las fichas.
+#----#----#----#----#----
+#Base de datos del valor de las fichas.
 VALOR_FICHAS={"rojo":10,"azul":50,"verde":20,"blanco":5}
-
-
+#----#----#----#----#----
 #Funciones para el manejo de fichas.
+#Compra.
 def comprar_fichas(jugador, cant_rojas, cant_azules, cant_verdes, cant_blancas):
     """
     Cuando el usuario trata de comprar fichas, Retorna True si funciona la compra, y
@@ -107,7 +102,7 @@ def comprar_fichas(jugador, cant_rojas, cant_azules, cant_verdes, cant_blancas):
     jugador[1][4]+=cant_blancas
     #Retorna True al funcionar.
     return True
-
+#Venta.
 def canjear_fichas(jugador, cant_rojas, cant_azules, cant_verdes, cant_blancas):
     """
     Cuando el usuario canjea las fichas por dinero, retorna True si funciona, Y False si no.
@@ -134,9 +129,9 @@ def canjear_fichas(jugador, cant_rojas, cant_azules, cant_verdes, cant_blancas):
     jugador[1][0]+=dinero_total
     #Retorna True porque funciono.
     return True
-
-
-#Funciones para determina y generar los rankings de jugadores.
+#----#----#----#----#----
+#Funciones para reportes y ranking.
+#Valor total de dinero mas fichas.
 def calcular_liquidez(jugador):
     """
     Ingresa el jugador, y retorna el valor total de su dinero mas las fichas.
@@ -151,7 +146,7 @@ def calcular_liquidez(jugador):
     blancas=jugador[1][4]*VALOR_FICHAS["blanco"]
     #Retora el dinero total del jgador.
     return dinero+rojas+azules+verdes+blancas
-
+#Generador del html del ranking.
 def generar_ranking_html(lista_jugadores, nombre_archivo="ranking.html"):
     """
     """
@@ -162,7 +157,6 @@ def generar_ranking_html(lista_jugadores, nombre_archivo="ranking.html"):
         archivo.write("<head>\n")
         archivo.write("<meta charset='UTF-8'>\n")
         archivo.write("<title>Ranking del casino</title>\n")
-
         for i, jugador in enumerate(lista_ordenada):
             username=jugador[0][0]
             puntaje=jugador[2]
@@ -182,16 +176,16 @@ def generar_ranking_html(lista_jugadores, nombre_archivo="ranking.html"):
             archivo.write("</body>\n")
             archivo.write("</html>\n")
     return True
+#----#----#----#----#----
+#Lo de arriba es la base de datos y funciones para el manejo de jugadores, fichas y reportes.
 
-#
+#Y..
 
-#
-
-#
-
-#Objetos de la clase VentanaInicial que permite crear la ventana principal del programa.
-#Y otras cosas necesarias para el funcionamiento del programa.
+#Lo de abajo es la interfaz grafica del programa.
+#----#----#----#----#----
+#Interfaz grafica.
 class VentanaInicial:
+    #ventana innicial.
     def __init__(self, root):
         self.lista_jugadores = cargar()  # Carga la lista de jugadores al iniciar la aplicacion.
         #---Ventana inicial del programa.---
@@ -204,8 +198,8 @@ class VentanaInicial:
         tk.Button(self.root, text="Iniciar sesion",width="15", height="1", command=self.ventana_inicio_sesion).pack(pady=10)
         tk.Button(self.root, text="Registrarse",width="15", height="1", command=self.ventana_registro).pack(pady=10)
         tk.Button(self.root, text="Salir",width="15", height="1", command=self.root.quit).pack(pady=10)
-
-    #Primeras 2 ventanas.
+    #----#----#----#----#----
+    #Opciones de ventana inicial.
     #Inicio de sesion.
     def ventana_inicio_sesion(self):
             self.root.withdraw()
@@ -215,6 +209,7 @@ class VentanaInicial:
             ventana_inicio_sesion.configure(bg="#f0f0f0")
             ventana_inicio_sesion.resizable(False, False)
             #Contenido de la ventana de inicio de sesion.
+    #----#----#----#----#----
     #Registro.
     def ventana_registro(self):
         self.root.withdraw()
@@ -224,7 +219,8 @@ class VentanaInicial:
         ventana_registro.configure(bg="#f0f0f0")
         ventana_registro.resizable(False, False)
         #Contenido de la ventana de registro.
-    
+    #----#----#----#----#----
+    #Ventana menu principal.
     def ventana_principal(self, jugador):
         self.root.withdraw()
         ventana_principal = tk.Toplevel(self.root)
@@ -232,9 +228,13 @@ class VentanaInicial:
         ventana_principal.geometry("400x300")
         ventana_principal.configure(bg="#f0f0f0")
         ventana_principal.resizable(False, False)
+#----#----#----#----#----
+#
 
+#Espacio visual para poder encontrar cosas.
 
-
+#
+#----#----#----#----#----
 if __name__ == "__main__":
     root = tk.Tk()
     app = VentanaInicial(root)
