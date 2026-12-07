@@ -259,6 +259,26 @@ class VentanaInicial:
         ventana_principal.geometry("400x300")
         ventana_principal.configure(bg="#f0f0f0")
         ventana_principal.resizable(False, False)
+        #Contenido de ventana principal. 
+        tk.Label(ventana_principal, text=f"Jugador actual: {jugador[0][0]}").pack(pady=10)
+        #Funciones de los bottones.
+        #Jugar
+
+        #Fichas
+
+        #Rankings
+
+        #Analisis
+
+        #Cerrar session
+
+        #Botones.
+        tk.Button(ventana_principal, width=10, height=1, text="Jugar").pack(pady=10)
+        tk.Button(ventana_principal, width=10, height=1, text="Fichas").pack(pady=10)
+        tk.Button(ventana_principal, width=10, height=1, text="Ranking").pack(pady=10)
+        tk.Button(ventana_principal, width=10, height=1, text="Analisis").pack(pady=10)
+        tk.Button(ventana_principal, width=10, height=1, text="Cerrar").pack(pady=10)
+
 #----#----#----#----#----
 #
 
