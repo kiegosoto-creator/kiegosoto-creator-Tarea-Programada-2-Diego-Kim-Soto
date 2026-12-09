@@ -1,12 +1,13 @@
 #Tarea 2 Taller de programacio
 #Estudiante: Diego kim Soto
 #Carnet: 2025081346
-#Ultima modificacion: 20/06/2024
-#----#----#----#----#----
+#Ultima modificacion: 08/12/2024
+#----#----#----#----#----#
 #Importaciones necesarias.
 import tkinter as tk           
 import pickle                  
-from tkinter import messagebox 
+from tkinter import messagebox
+import random
 #Base de datos.
 ARCHIVO = "datos_casino"
 #----#----#----#----#----
@@ -174,12 +175,6 @@ def generar_ranking_html(lista_jugadores, nombre_archivo="ranking.html"):
     #   #
     return True
 #----#----#----#----#----
-#Lo de arriba es la base de datos y funciones para el manejo de jugadores, fichas y reportes.
-
-#Y..
-
-#Lo de abajo es la interfaz grafica del programa.
-#----#----#----#----#----
 #Interfaz grafica.
 class VentanaInicial:
     #ventana inicial.
@@ -299,12 +294,14 @@ class VentanaInicial:
         #Contenido de ventana principal. 
         tk.Label(v, text=f"Jugador actual: {jugador[0][0]}").pack(pady=10)
         #Botones.
-        tk.Button(v, width=10, height=1, text="Jugar").pack(pady=10)
+        tk.Button(v, width=10, height=1, text="Jugar", 
+                  command=lambda: self.ventana_juegos(jugador)).pack(pady=10)
         tk.Button(v, width=10, height=1, text="Fichas",
                   command=lambda: self.ventana_fichas(jugador)).pack(pady=10)
         tk.Button(v, width=10, height=1, text="Ranking",
                   command=lambda: self.ventana_rankings(jugador)).pack(pady=10)
-        tk.Button(v, width=10, height=1, text="Analisis").pack(pady=10)
+        tk.Button(v, width=10, height=1, text="Analisis",
+                  command=lambda: self.ventana_analisis(jugador)).pack(pady=10)
         #
         def cerrar_sesion():
             v.destroy()
@@ -315,7 +312,32 @@ class VentanaInicial:
                   command=cerrar_sesion).pack(pady=10)
         tk.Button(v, width=15, height=1, text="Salir del programa",
                           command=self.root.destroy).pack(pady=10)
-    #Jugar
+    #Ventana deJuegos
+    def ventana_juegos(self, jugador):
+        v = tk.Toplevel(self.root)
+        v.title("Juegos")
+        v.geometry("350x400")
+        v.configure(bg="#f0f0f0")
+        v.resizable(False, False)
+        v.transient(self.ventana_actual)
+        v.grab_set()
+        
+        #Etiquetas
+        tk.Label(v, text=f"Fichas disponibles: Rojas:{jugador[1][1]} Azules:{jugador[1][2]} Verdes:{jugador[1][3]} Blancas:{jugador[1][4]}", bg="#f0f0f0").pack(pady=10)
+        
+        #Botones
+        tk.Button(v, text="Dados", width=15, command=lambda: self.ventana_dados(jugador, v)).pack(pady=10)
+        tk.Button(v, text="Tragamonedas", width=15, command=lambda: self.ventana_tragamonedas(jugador, v)).pack(pady=10)
+        tk.Button(v, text="Ruleta (En construccion)", width=20, state="disabled").pack(pady=10)
+        tk.Button(v, text="Blackjack (En construccion)", width=20, state="disabled").pack(pady=10)
+        
+        #Cerrar
+        def cerrar():
+            v.grab_release()
+            v.destroy()
+        
+        v.protocol("WM_DELETE_WINDOW", cerrar)
+        tk.Button(v, text="Volver al menu", width=15, command=cerrar).pack(pady=20)
     #Fichas
     def ventana_fichas(self, jugador):
         v = tk.Toplevel(self.root)
@@ -408,23 +430,258 @@ class VentanaInicial:
         tk.Button(v,text="volver al menu",width=18, command=cerrar).pack(pady=15)
     #Rankings
     def ventana_rankings(self, jugador):
-        generar_ranking_html(self.lista_jugadores)
-        messagebox.showinfo("Ranking generado", "El archivo 'ranking.html' fue generado en la carpeta del programa.")
+        try:
+            generar_ranking_html(self.lista_jugadores)
+            messagebox.showinfo("Ranking generado", "El archivo 'ranking.html' fue generado en la carpeta del programa.")
+        except Exception as e:
+            messagebox.showerror("Error",f"No se pudo generar el ranking:\n{e}")
     #Analisis
+    def ventana_analisis(self,jugador):
+        v=tk.Toplevel(self.root)
+        v.title("Analisis")
+        v.geometry("450x550")
+        v.configure(bg="#f0f0f0")
+        v.resizable(False,False)
+        v.transient(self.ventana_actual)
+        v.grab_set()
+        #Datos del jugador actual
+        tk.Label(v,text=f"Jugador: {jugador[0][0]}",bg="#f0f0f0").pack(pady=10)
+        #Desglose
+        tk.Label(v,text="--- Desglose de tu dinero y fichas ---",
+                 bg="#f0f0f0",fg="#555").pack(pady=5)
+        #Frame para el desglose
+        frame_desglose=tk.Frame(v,bg="#f0f0f0")
+        frame_desglose.pack(pady=5)
+        #
+        filas = [
+            ("Dinero en efectivo", f"${jugador[1][0]:.2f}"),
+            ("Fichas rojas",   f"{jugador[1][1]}  (${jugador[1][1]*VALOR_FICHAS['rojo']:.2f})"),
+            ("Fichas azules",  f"{jugador[1][2]}  (${jugador[1][2]*VALOR_FICHAS['azul']:.2f})"),
+            ("Fichas verdes",  f"{jugador[1][3]}  (${jugador[1][3]*VALOR_FICHAS['verde']:.2f})"),
+            ("Fichas blancas", f"{jugador[1][4]}  (${jugador[1][4]*VALOR_FICHAS['blanco']:.2f})"),
+            ("Puntaje",        f"{jugador[2]}")]
+        #
+        for i, (etq, val) in enumerate(filas):
+            tk.Label(frame_desglose, text=etq, bg="#f0f0f0", anchor="w", width=18
+                     ).grid(row=i, column=0, sticky="w", padx=5, pady=2)
+            tk.Label(frame_desglose, text=val, bg="#f0f0f0", anchor="e", width=14
+                     ).grid(row=i, column=1, sticky="e", padx=5, pady=2)
+        #Posicion en el ranking
+        tk.Label(v, text="--- Tu posicion en el ranking ---",
+                 bg="#f0f0f0", fg="#555").pack(pady=10)
+        lista_ordenada = sorted(self.lista_jugadores, key=lambda j: j[2], reverse=True)
+        try:
+            posicion = [j[0][0] for j in lista_ordenada].index(jugador[0][0]) + 1
+        except ValueError:
+            posicion = "?"
+        total_jugadores = len(self.lista_jugadores)
+        tk.Label(v, text=f"Puesto {posicion} de {total_jugadores} jugadores",
+                 bg="#f0f0f0").pack(pady=3)
+        #estadisticas globales del casino.
+        tk.Label(v, text="--- Estadisticas globales ---",
+                 bg="#f0f0f0", fg="#555").pack(pady=10)
+        if total_jugadores > 0:
+            liquidez_global = sum(calcular_liquidez(j) for j in self.lista_jugadores)
+            promedio = liquidez_global / total_jugadores
+            max_j = max(self.lista_jugadores, key=calcular_liquidez)
+            min_j = min(self.lista_jugadores, key=calcular_liquidez)
+            tk.Label(v, text=f"Liquidez total del casino: ${liquidez_global:.2f}",
+                     bg="#f0f0f0").pack(pady=2)
+            tk.Label(v, text=f"Liquidez promedio por jugador: ${promedio:.2f}",
+                     bg="#f0f0f0").pack(pady=2)
+            tk.Label(v, text=f"Jugador mas rico: {max_j[0][0]}  (${calcular_liquidez(max_j):.2f})",
+                     bg="#f0f0f0").pack(pady=2)
+            tk.Label(v, text=f"Jugador mas pobre: {min_j[0][0]}  (${calcular_liquidez(min_j):.2f})",
+                     bg="#f0f0f0").pack(pady=2)
+        else:
+            tk.Label(v, text="No hay jugadores registrados.",
+                     bg="#f0f0f0").pack(pady=2)
+        #Cierre
+        def cerrar():
+            v.grab_release()
+            v.destroy()
 
-#----#----#----#----#----
-#
-
-#Espacio visual para poder encontrar cosas.
-
-#
+        v.protocol("WM_DELETE_WINDOW", cerrar)
+        tk.Button(v, text="Volver al menu", width=18, command=cerrar).pack(pady=20)
+    #juegos
+    #Juego de dados
+    def ventana_dados(self, jugador, menu_previo):
+        v = tk.Toplevel(self.root)
+        v.title("Dados")
+        v.geometry("350x400")
+        v.configure(bg="#f0f0f0")
+        v.resizable(False, False)
+        v.transient(menu_previo)
+        v.grab_set()
+        
+        #Etiquetas
+        lbl_info = tk.Label(v, text=f"Fichas blancas: {jugador[1][4]}", bg="#f0f0f0")
+        lbl_info.pack(pady=10)
+        lbl_resultado = tk.Label(v, text="Ingrese su apuesta", bg="#f0f0f0")
+        lbl_resultado.pack(pady=10)
+        
+        #Entradas
+        tk.Label(v, text="Fichas a apostar:", bg="#f0f0f0").pack()
+        entrada_fichas = tk.Entry(v, width=10)
+        entrada_fichas.pack(pady=5)
+        
+        tk.Label(v, text="Tipo de apuesta:", bg="#f0f0f0").pack()
+        entrada_tipo = tk.Entry(v, width=10)
+        entrada_tipo.pack(pady=5)
+        tk.Label(v, text="(Escriba: par, impar, dobles o un numero del 2 al 12)", bg="#f0f0f0", fg="#555").pack()
+        
+        #Logica del juego
+        def jugar():
+            try:
+                fichas = int(entrada_fichas.get())
+                tipo = entrada_tipo.get().lower().strip()
+            except:
+                messagebox.showerror("Error", "Ingrese una cantidad valida")
+                return
+                
+            if fichas <= 0 or fichas > jugador[1][4]:
+                messagebox.showerror("Error", "No tiene suficientes fichas blancas")
+                return
+                
+            #Tirada (tupla)
+            d1 = random.randint(1, 6)
+            d2 = random.randint(1, 6)
+            tirada = (d1, d2)
+            suma = d1 + d2
+            
+            #Validar tipo de apuesta y calcular ganancia
+            gano = False
+            if tipo == "par" and suma % 2 == 0 and suma != 0:
+                gano = True
+            elif tipo == "impar" and suma % 2 != 0:
+                gano = True
+            elif tipo == "dobles" and d1 == d2:
+                gano = True
+            elif tipo.isdigit() and int(tipo) == suma:
+                gano = True
+                
+            #Aplicar resultados
+            if gano:
+                jugador[1][4] += fichas #Gana el doble (suma lo apostado)
+                jugador[2] += 1 #Suma punto
+                lbl_resultado.config(text=f"Tirada: {tirada} (Suma: {suma})\nGanaste!")
+            else:
+                jugador[1][4] -= fichas #Pierde lo apostado
+                jugador[2] -= 1 #Pierde punto
+                lbl_resultado.config(text=f"Tirada: {tirada} (Suma: {suma})\nPerdiste.")
+                
+            lbl_info.config(text=f"Fichas blancas: {jugador[1][4]}")
+            guardar(self.lista_jugadores)
+        
+        tk.Button(v, text="Jugar", width=15, command=jugar).pack(pady=15)
+        
+        #Cerrar
+        def cerrar():
+            v.grab_release()
+            v.destroy()
+        
+        v.protocol("WM_DELETE_WINDOW", cerrar)
+        tk.Button(v, text="Volver", width=15, command=cerrar).pack()
+        #Juego tragamonedas
+    #Juego traga monedas
+    def ventana_tragamonedas(self, jugador, menu_previo):
+        v = tk.Toplevel(self.root)
+        v.title("Tragamonedas")
+        v.geometry("350x400")
+        v.configure(bg="#f0f0f0")
+        v.resizable(False, False)
+        v.transient(menu_previo)
+        v.grab_set()
+        
+        #Matriz de rodillos (5 simbolos)
+        simbolos = ["diamante", "campana", "bar", "siete", "fruta"]
+        
+        #Diccionario de pagos (el PDF pide que sea asi)
+        pagos = {
+            ("diamante", "diamante", "diamante"): 50,
+            ("campana", "campana", "campana"): 20,
+            ("bar", "bar", "bar"): 15,
+            ("siete", "siete", "siete"): 10,
+            ("fruta", "fruta", "fruta"): 5
+        }
+        
+        #Etiquetas
+        lbl_info = tk.Label(v, text=f"Fichas verdes: {jugador[1][3]}", bg="#f0f0f0")
+        lbl_info.pack(pady=10)
+        
+        #Los 3 rodillos visuales
+        rodillos = tk.Label(v, text="[ ? ] [ ? ] [ ? ]", font=("Arial", 20), bg="#f0f0f0")
+        rodillos.pack(pady=20)
+        
+        lbl_resultado = tk.Label(v, text="", bg="#f0f0f0")
+        lbl_resultado.pack(pady=10)
+        
+        #Entrada
+        tk.Label(v, text="Fichas verdes a apostar:", bg="#f0f0f0").pack()
+        entrada_fichas = tk.Entry(v, width=10)
+        entrada_fichas.pack(pady=5)
+        
+        #Logica de la animacion y juego
+        def girar():
+            try:
+                fichas = int(entrada_fichas.get())
+            except:
+                messagebox.showerror("Error", "Ingrese una cantidad valida")
+                return
+                
+            if fichas <= 0 or fichas > jugador[1][3]:
+                messagebox.showerror("Error", "No tiene suficientes fichas verdes")
+                return
+                
+            #Descontar apuesta inicial
+            jugador[1][3] -= fichas
+            lbl_info.config(text=f"Fichas verdes: {jugador[1][3]}")
+            lbl_resultado.config(text="Girando...")
+            
+            #Funcion para simular animacion (cambia los simbolos varias veces)
+            def animar(contador):
+                if contador > 0:
+                    s1 = random.choice(simbolos)
+                    s2 = random.choice(simbolos)
+                    s3 = random.choice(simbolos)
+                    rodillos.config(text=f"[ {s1} ] [ {s2} ] [ {s3} ]")
+                    v.after(200, animar, contador - 1)
+                else:
+                    #Resultado final
+                    s1 = random.choice(simbolos)
+                    s2 = random.choice(simbolos)
+                    s3 = random.choice(simbolos)
+                    rodillos.config(text=f"[ {s1} ] [ {s2} ] [ {s3} ]")
+                    
+                    combo = (s1, s2, s3)
+                    if combo in pagos:
+                        premio = fichas * pagos[combo]
+                        jugador[1][3] += premio
+                        jugador[2] += 2 #Gana 2 puntos
+                        lbl_resultado.config(text=f"Ganaste! Premio: {premio} fichas")
+                    else:
+                        jugador[2] -= 1 #Pierde 1 punto
+                        lbl_resultado.config(text="Perdiste.")
+                        
+                    lbl_info.config(text=f"Fichas verdes: {jugador[1][3]}")
+                    guardar(self.lista_jugadores)
+                    
+            #Iniciar animacion (15 ciclos * 200ms = 3 segundos)
+            animar(15)
+        
+        tk.Button(v, text="Girar", width=15, command=girar).pack(pady=15)
+        
+        #Cerrar
+        def cerrar():
+            v.grab_release()
+            v.destroy()
+        
+        v.protocol("WM_DELETE_WINDOW", cerrar)
+        tk.Button(v, text="Volver", width=15, command=cerrar).pack()
 #----#----#----#----#----
 if __name__ == "__main__":
     root = tk.Tk()
     app = VentanaInicial(root)
     root.mainloop()
 #----#----#----#----#----
-
-
-
-#----#----#----#----#----
+#El Fin. :3
