@@ -1,7 +1,6 @@
 #Tarea 2 Taller de programacio
 #Estudiante: Diego kim Soto
 #Carnet: 2025081346
-#Creado el: 
 #Ultima modificacion: 20/06/2024
 #----#----#----#----#----
 #Importaciones necesarias.
@@ -37,7 +36,7 @@ def guardar(lista_jugadores):
 def agregar_jugador(lista_jugadores, username, nombre, apellido):
     """
     Valida y agrega un nuevo jugador a la lista de jugadores.
-    Retorna True si lo registra, y False si no lo registra por algun problema.
+    Retorna El jugador si lo registra, y None si no lo registra por algun problema.
     """
     username=username.strip() #Antes de proceder limpia los nombres.
     nombre=nombre.strip()
@@ -50,7 +49,7 @@ def agregar_jugador(lista_jugadores, username, nombre, apellido):
         print("El nombre de usuario ya esta siendo usado por otro jugador")
         return None
     #Al pasar previos 2 filtros, Crea al jugador
-    nuevo_jugador=[(username, nombre, apellido),[0.0,0,0,0,0],0]
+    nuevo_jugador=[(username, nombre, apellido),[5.0,5,5,5,5],0]
     #Agrega nuevo jugador a la lista, y guarda.
     lista_jugadores.append(nuevo_jugador)
     guardar(lista_jugadores)
@@ -152,12 +151,14 @@ def generar_ranking_html(lista_jugadores, nombre_archivo="ranking.html"):
     Genera un archivo HTML con el ranking de jugadores ordenado por puntaje.
     Retorna True si se genera correctamente.
     """
-    lista_ordenada=sorted(lista_jugadores, key=lambda jugador: jugador[2], reverse=True)
-    with open(nombre_archivo, "w", encoding="utf=8") as archivo:
-        archivo.write("<!DOCTYPE html>\n<html>\nhead>\n")
-        archivo.write("meta charset='UTF-8'>\n<title>Ranking del casino</title>\n</head>\n<body>\n")
-        archivo.write("<tablet border='1'>\n")
-        archivo.write("<tr><th>#</th><Usuario</th><th>Puntaje</th><th>Liquidez</th><th>\n")
+    lista_ordenada = sorted(lista_jugadores, key=lambda jugador: jugador[2], reverse=True)
+    with open(nombre_archivo, "w", encoding="utf-8") as archivo:
+        #
+        archivo.write("<!DOCTYPE html>\n<html>\n<head>\n")
+        archivo.write("<meta charset='UTF-8'>\n")
+        archivo.write("<title>Ranking del casino</title>\n</head>\n<body>\n")
+        archivo.write("<table border='1'>\n")
+        archivo.write("<tr><th>#</th><th>Usuario</th><th>Puntaje</th><th>Liquidez</th></tr>\n")
     #   #
         for i, jugador in enumerate(lista_ordenada):
             username=jugador[0][0]
@@ -169,7 +170,7 @@ def generar_ranking_html(lista_jugadores, nombre_archivo="ranking.html"):
             archivo.write(f"<td>{puntaje}</td><td>${liquidez:.2f}</td>")
             archivo.write("</tr>\n")
     #   #  
-        archivo.write("</table>\n</body>\n<html>\n")
+        archivo.write("</table>\n</body>\n</html>\n")
     #   #
     return True
 #----#----#----#----#----
@@ -183,101 +184,233 @@ def generar_ranking_html(lista_jugadores, nombre_archivo="ranking.html"):
 class VentanaInicial:
     #ventana inicial.
     def __init__(self, root):
-        self.lista_jugadores = cargar()  # Carga la lista de jugadores al iniciar la aplicacion.
-        #---Ventana inicial del programa.---
+        self.lista_jugadores = cargar()# Carga lista de jugadores.
         self.root = root
         self.root.title("Login y Registro de Jugadores")
         self.root.geometry("300x150")
         self.root.configure(bg="#f0f0f0")
         self.root.resizable(False, False)
+        self.ventana_actual=None #Esta linea se usa para ver cual es la ventana activa.
         #Botones de inicio de sesion y registro.
-        tk.Button(self.root, text="Iniciar sesion",width="15", height="1", command=self.ventana_inicio_sesion).pack(pady=10)
-        tk.Button(self.root, text="Registrarse",width="15", height="1", command=self.ventana_registro).pack(pady=10)
-        tk.Button(self.root, text="Salir",width="15", height="1", command=self.root.quit).pack(pady=10)
+        tk.Button(self.root, text="Iniciar sesion",width="15",
+                   height="1", command=self.ventana_inicio_sesion).pack(pady=10)
+        tk.Button(self.root, text="Registrarse",width="15",
+                   height="1", command=self.ventana_registro).pack(pady=10)
+        tk.Button(self.root, text="Salir",width="15",
+                   height="1", command=self.root.quit).pack(pady=10)
     #----#----#----#----#----
     #Opciones de ventana inicial.
     #Inicio de sesion.
     def ventana_inicio_sesion(self):
-            self.root.withdraw()
-            ventana_inicio_sesion = tk.Toplevel(self.root)
-            ventana_inicio_sesion.title("Inicio de sesion")
-            ventana_inicio_sesion.geometry("300x250")
-            ventana_inicio_sesion.configure(bg="#f0f0f0")
-            ventana_inicio_sesion.resizable(False, False)
-            #Contenido de la ventana de inicio de sesion.
-            tk.Label(ventana_inicio_sesion, text="Nombre de usuario:").pack(pady=5)
-            username_ingresado = tk.Entry(ventana_inicio_sesion)
-            username_ingresado.pack(pady=5)
-            #
-            def intentar_inicio_sesion():
-                jugador=iniciar_sesion(self.lista_jugadores, username_ingresado.get())
-                if jugador is None:
-                    messagebox.showerror("Error", "Nombre de usuario no encontrado.")
-                else:
-                    messagebox.showinfo("login exitoso", f"Hola {jugador[0][1]} {jugador[0][2]}, Bienvenido al casino.")
-                    ventana_inicio_sesion.withdraw()
-                    self.ventana_principal(jugador)
-
-            tk.Button(ventana_inicio_sesion, text="Iniciar sesion", command=intentar_inicio_sesion).pack(pady=10)
+        self.root.withdraw()
+        v = tk.Toplevel(self.root)
+        self.ventana_actual = v
+        v.title("Inicio de sesion")
+        v.geometry("300x250")
+        v.configure(bg="#f0f0f0")
+        v.resizable(False, False)
+        #Si el usuario presiona [X], vielve al inicio.
+        def cerrar_ventana():
+            v.destroy()
+            self.ventana_actual = None
+            self.root.deiconify()
+        #
+        v.protocol("WM_DELETE_WINDOW", cerrar_ventana)
+        #Contenido de la ventana de inicio de sesion.
+        tk.Label(v, text="Nombre de usuario:").pack(pady=5)
+        username_ingresado = tk.Entry(v)
+        username_ingresado.pack(pady=5)
+        #Funcion para el boton de iniciar sesion.
+        def intentar_inicio_sesion():
+            jugador=iniciar_sesion(self.lista_jugadores, username_ingresado.get())
+            if jugador is None:
+                messagebox.showerror("Error", "Nombre de usuario no encontrado.")
+            else:
+                messagebox.showinfo("login exitoso", f"Hola {jugador[0][1]} {jugador[0][2]}, Bienvenido al casino.")
+                self.ventana_principal(jugador)
+        #Botton de iniciar sesion.
+        tk.Button(v, text="Iniciar sesion", command=intentar_inicio_sesion).pack(pady=10)
     #----#----#----#----#----
     #Registro.
     def ventana_registro(self):
         self.root.withdraw()
-        ventana_registro = tk.Toplevel(self.root)
-        ventana_registro.title("Registro de jugador")
-        ventana_registro.geometry("300x250")
-        ventana_registro.configure(bg="#f0f0f0")
-        ventana_registro.resizable(False, False)
+        v = tk.Toplevel(self.root)
+        self.ventana_actual = v
+        v.title("Registro de jugador")
+        v.geometry("300x250")
+        v.configure(bg="#f0f0f0")
+        v.resizable(False, False)
+        #Si el usuario presiona [X], vielve al inicio.
+        def cerrar_ventana():
+            v.destroy()
+            self.ventana_actual = None
+            self.root.deiconify()
+        #
+        v.protocol("WM_DELETE_WINDOW", cerrar_ventana)
         #Contenido de la ventana de registro.
-        tk.Label(ventana_registro, text="Nombre de usuario:").pack(pady=5)
-        username_ingresado = tk.Entry(ventana_registro)
+        tk.Label(v, text="Nombre de usuario:").pack(pady=5)
+        username_ingresado = tk.Entry(v)
         username_ingresado.pack(pady=5)
         #
-        tk.Label(ventana_registro, text="Nombre:").pack(pady=5)
-        name_ingresado = tk.Entry(ventana_registro)
+        tk.Label(v, text="Nombre:").pack(pady=5)
+        name_ingresado = tk.Entry(v)
         name_ingresado.pack(pady=5)
         #
-        tk.Label(ventana_registro, text="Apellido:").pack(pady=5)
-        lastname_ingresado = tk.Entry(ventana_registro)
+        tk.Label(v, text="Apellido:").pack(pady=5)
+        lastname_ingresado = tk.Entry(v)
         lastname_ingresado.pack(pady=5)
         #
         def intentar_registro():
-            jugador_nuevo=agregar_jugador(self.lista_jugadores, username_ingresado.get(), name_ingresado.get(), lastname_ingresado.get())
+            jugador_nuevo=agregar_jugador(
+                self.lista_jugadores,
+                username_ingresado.get(),
+                name_ingresado.get(),
+                lastname_ingresado.get())
             if jugador_nuevo:
                 messagebox.showinfo("Registro exitoso", "Jugador registrado correctamente.")
-                ventana_registro.withdraw()
                 self.ventana_principal(jugador_nuevo)
             else:
                 messagebox.showerror("Error", "No se pudo registrar al jugador. Verifique los datos ingresados.")
         #
-        tk.Button(ventana_registro, text="Registrarse", command=intentar_registro).pack(pady=10)
+        tk.Button(v, text="Registrarse", command=intentar_registro).pack(pady=10)
     #----#----#----#----#----
     #Ventana menu principal.
     def ventana_principal(self, jugador):
-        ventana_principal = tk.Toplevel(self.root)
-        ventana_principal.title("Ventana Principal")
-        ventana_principal.geometry("400x300")
-        ventana_principal.configure(bg="#f0f0f0")
-        ventana_principal.resizable(False, False)
+        #Destruye toda ventana de toplevel previo.
+        if self.ventana_actual is not None:
+            try:
+                self.ventana_actual.destroy()
+            except tk.TclError:
+                pass
+        #
+        v = tk.Toplevel(self.root)
+        self.ventana_actual = v
+        v.title("Ventana Principal")
+        v.geometry("400x400")
+        v.configure(bg="#f0f0f0")
+        v.resizable(False, False)
+        #Si el usuario presiona [X], vielve al inicio.
+        def cerrar_ventana():
+            v.destroy()
+            self.ventana_actual = None
+            self.root.deiconify()
+        #
+        v.protocol("WM_DELETE_WINDOW", cerrar_ventana)
         #Contenido de ventana principal. 
-        tk.Label(ventana_principal, text=f"Jugador actual: {jugador[0][0]}").pack(pady=10)
-        #Funciones de los bottones.
-        #Jugar
-
-        #Fichas
-
-        #Rankings
-
-        #Analisis
-
-        #Cerrar session
-
+        tk.Label(v, text=f"Jugador actual: {jugador[0][0]}").pack(pady=10)
         #Botones.
-        tk.Button(ventana_principal, width=10, height=1, text="Jugar").pack(pady=10)
-        tk.Button(ventana_principal, width=10, height=1, text="Fichas").pack(pady=10)
-        tk.Button(ventana_principal, width=10, height=1, text="Ranking").pack(pady=10)
-        tk.Button(ventana_principal, width=10, height=1, text="Analisis").pack(pady=10)
-        tk.Button(ventana_principal, width=10, height=1, text="Cerrar").pack(pady=10)
+        tk.Button(v, width=10, height=1, text="Jugar").pack(pady=10)
+        tk.Button(v, width=10, height=1, text="Fichas",
+                  command=lambda: self.ventana_fichas(jugador)).pack(pady=10)
+        tk.Button(v, width=10, height=1, text="Ranking",
+                  command=lambda: self.ventana_rankings(jugador)).pack(pady=10)
+        tk.Button(v, width=10, height=1, text="Analisis").pack(pady=10)
+        #
+        def cerrar_sesion():
+            v.destroy()
+            self.ventana_actual=None
+            self.root.deiconify()
+        #
+        tk.Button(v,text="Cerrar sesion",width=10, height=1,
+                  command=cerrar_sesion).pack(pady=10)
+        tk.Button(v, width=15, height=1, text="Salir del programa",
+                          command=self.root.destroy).pack(pady=10)
+    #Jugar
+    #Fichas
+    def ventana_fichas(self, jugador):
+        v = tk.Toplevel(self.root)
+        v.title("Fichas")
+        v.geometry("400x500")
+        v.configure(bg="#f0f0f0")
+        v.resizable(False,False)
+        #Esto crea ventana menu, hija a la ventana principal.(encima, no se pierde detras).
+        v.transient(self.ventana_actual)
+        v.grab_set() #Bloquea el menu hasta que se cierre esta ventana.
+        #Etiquetas de el estado de las fichas y el dinero.
+        etiqueta_dinero=tk.Label(v,text="",bg="#f0f0f0")
+        etiqueta_dinero.pack(pady=5)
+        etiqueta_fichas=tk.Label(v,text="",bg="#f0f0f0")
+        etiqueta_fichas.pack(pady=5)
+        #Funcion para actualizar el estado de las fichas en las etiquetas previas.
+        def actualizar_etiquetas():
+            etiqueta_dinero.config(text=f"Dinero: ${jugador[1][0]:.2f}")
+            etiqueta_fichas.config(text=(
+                f"Rojas: {jugador[1][1]} | Azules: {jugador[1][2]} | "
+                f"Verdes: {jugador[1][3]} | Blancas: {jugador[1][4]}"
+            ))
+        #llama funcion para que aparezcan los valores de el jugador actual.
+        actualizar_etiquetas()
+        #Frame, para el ingreso de cantidades.
+        frame=tk.Frame(v,bg="#f0f0f0")
+        frame.pack(pady=10)
+        #Su contenido...
+        tk.Label(frame,text="Rojas (10$)",bg="#f0f0f0").grid(row=0,column=0,
+                sticky="e",padx=5,pady=3)
+        entrada_rojas=tk.Entry(frame,width=8)
+        entrada_rojas.grid(row=0,column=1)
+        tk.Label(frame,text="Azules (50$)",bg="#f0f0f0").grid(row=1,column=0,
+                sticky="e",padx=5,pady=3)
+        entrada_azules=tk.Entry(frame,width=8)
+        entrada_azules.grid(row=1,column=1)
+        tk.Label(frame,text="Verdes (20$)",bg="#f0f0f0").grid(row=2,column=0,
+                sticky="e",padx=5,pady=3)
+        entrada_verdes=tk.Entry(frame,width=8)
+        entrada_verdes.grid(row=2,column=1)
+        tk.Label(frame,text="Blancas (5$)",bg="#f0f0f0").grid(row=3,column=0,
+                sticky="e",padx=5,pady=3)
+        entrada_blancas=tk.Entry(frame,width=8)
+        entrada_blancas.grid(row=3,column=1)
+        #Funcion que lee las cantidades ingresadas para evitar algo invalido.
+        def lector_cantidades():
+            """Retorna(r,a,v,b), o None, si hay algo invalido."""
+            try:
+                r =int(entrada_rojas.get() or 0)
+                a =int(entrada_azules.get() or 0)
+                ve=int(entrada_verdes.get() or 0)
+                b =int(entrada_blancas.get() or 0)
+            except ValueError:
+                messagebox.showerror("Error", "Las cantidades deben ser numeros enteros.")
+                return None
+            if r<0 or a<0 or ve<0 or b<0:
+                messagebox.showerror("Error", "Las cantiddes no pueden ser negativas.")
+                return None
+            return r,a,ve,b
+        #Acciones de intercambio.
+        def comprar():
+            cant=lector_cantidades()
+            if cant is None:
+                return
+            if comprar_fichas(jugador,*cant):
+                guardar(self.lista_jugadores)
+                actualizar_etiquetas()
+                messagebox.showinfo("Compra exitosa", "Fichas compradas correctamente.")
+            else:
+                messagebox.showerror("Error", "No tienes dinero suficiente o las cantidades son invalidas.")
+        def canjear():
+            cant=lector_cantidades()
+            if cant is None:
+                return
+            if canjear_fichas(jugador,*cant):
+                guardar(self.lista_jugadores)
+                actualizar_etiquetas()
+                messagebox.showinfo("Canjeo exitoso", "Fichas canjeadas por dinero exitosamente.")
+            else:
+                messagebox.showerror("Error", "No tiene suficientes fichas de ese color.")
+        #bottones de las 2 funciones anteriores
+        tk.Button(v,text="Comprar fichas",width=18,command=comprar).pack(pady=5)
+        tk.Button(v,text="Canjear fichas",width=18,command=canjear).pack(pady=5)
+        #FUncion de cierre de ventana
+        def cerrar():
+            v.grab_release()
+            v.destroy()
+        v.protocol("WM_DELETE_WINDOW",cerrar)
+        #Botton de cerrar
+        tk.Button(v,text="volver al menu",width=18, command=cerrar).pack(pady=15)
+    #Rankings
+    def ventana_rankings(self, jugador):
+        generar_ranking_html(self.lista_jugadores)
+        messagebox.showinfo("Ranking generado", "El archivo 'ranking.html' fue generado en la carpeta del programa.")
+    #Analisis
 
 #----#----#----#----#----
 #
@@ -290,7 +423,8 @@ if __name__ == "__main__":
     root = tk.Tk()
     app = VentanaInicial(root)
     root.mainloop()
+#----#----#----#----#----
 
 
 
-        
+#----#----#----#----#----
